@@ -59,20 +59,15 @@ def load_data(path: str) -> pd.DataFrame:
     )
     return df
 
-# 사이드바에서 파일 경로 입력 또는 기본값 사용
+# 데이터 고정 로드
+try:
+    df = load_data("ta_20260601093156.csv")
+except FileNotFoundError:
+    st.error("CSV 파일(ta_20260601093156.csv)을 찾을 수 없습니다. 저장소 루트에 파일이 있는지 확인해 주세요.")
+    st.stop()
+
 with st.sidebar:
     st.markdown("## ⚙️ 설정")
-    uploaded = st.file_uploader("CSV 파일 업로드", type="csv")
-    default_path = "ta_20260601093156.csv"
-
-if uploaded:
-    df = load_data(uploaded)
-else:
-    try:
-        df = load_data(default_path)
-    except FileNotFoundError:
-        st.error("CSV 파일을 찾을 수 없습니다. 사이드바에서 파일을 업로드해 주세요.")
-        st.stop()
 
 # 광복년(1945) 제외 여부 옵션
 with st.sidebar:
@@ -259,7 +254,7 @@ with tab2:
         color = "#c0392b" if val > 0 else "#2980b9"
         return f"color: {color}; font-weight: bold"
 
-    styled = diff_df.style.applymap(color_diff, subset=["차이(후−전)"])
+    styled = diff_df.style.map(color_diff, subset=["차이(후−전)"])
     st.dataframe(styled, use_container_width=True)
 
 # ── TAB 3: 분포 비교 ─────────────────────────────────────────
